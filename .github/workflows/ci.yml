@@ -1,57 +1,48 @@
-name: Build and deploy
+name: Build and deploy blog
+
 on:
   workflow_dispatch:
   push:
-    branches:
-      - main
+    branches: [main]
     paths:
-      - 'requirements.txt'
-      - 'mkdocs.common.yml'
-      - 'mkdocs.en.yml'
-      - 'mkdocs.es.yml'
+      - 'docs/**'
+      - 'overrides/**'
+      - 'mkdocs.*.yml'
+      - 'index.html'
+      - '.github/workflows/ci.yml'
+
 permissions:
-  contents: write
+  contents: read
   pages: write
   id-token: write
 
 concurrency:
-  group: 'pages'
+  group: pages
   cancel-in-progress: false
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
         with:
-          fetch-depth: 0
-      - name: Build ES docs
-        uses: ./
+          python-version: '3.14'
+      - uses: actions/configure-pages@v6
+      - name: Build English and Spanish
+        run: |
+          python -m pip install 'zensical==0.1.6'
+          zensical build -f mkdocs.en.yml
+          zensical build -f mkdocs.es.yml
+          test -s site/en/blog/index.html
+          test -s site/es/blog/index.html
+          cp index.html site/index.html
+      - uses: actions/upload-pages-artifact@v5
         with:
-          entrypoint: zensical
-          args: build --config-file=mkdocs.es.yml
-      - name: Build EN docs
-        uses: ./
-        with:
-          entrypoint: zensical
-          args: build --config-file=mkdocs.en.yml  
-
-      - uses: actions/setup-python@v4
-        with:
-          python-version: '3.x'
-
-      - name: Copy redirect index page
-        run: sudo cp ./index.html ./site
-
-      - name: Deploy docs to gh-pages branch
-        uses: peaceiris/actions-gh-pages@v4
-        with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./site
-
-      - uses: actions/cache@v4
-        with:
-          key: ${{ github.ref }}
-          path: .cache
-      - run: pip install mkdocs-material
+          path: site
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

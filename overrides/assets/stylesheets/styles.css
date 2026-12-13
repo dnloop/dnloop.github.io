@@ -275,3 +275,42 @@
 .bg-color-orange2 {
   background-color: var(--color-orange2);
 }
+
+/* The Gardener: illustrated story layout */
+.md-typeset figure.gardener-banner {
+  width: 100%;
+  max-width: none;
+  margin: 1.4em 0;
+}
+
+.md-typeset figure.gardener-scene {
+  clear: both;
+  width: 43%;
+  max-width: none;
+  text-align: start;
+}
+
+.md-typeset figure.gardener-scene--left {
+  float: left;
+  margin: 0.35em 1.35em 0.8em 0;
+}
+
+.md-typeset figure.gardener-scene--right {
+  float: right;
+  margin: 0.35em 0 0.8em 1.35em;
+}
+
+.md-typeset figure.gardener-banner img,
+.md-typeset figure.gardener-scene img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+@media screen and (max-width: 640px) {
+  .md-typeset figure.gardener-scene {
+    float: none;
+    width: 100%;
+    margin: 1.4em 0;
+  }
+}
